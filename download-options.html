@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opciones de Descarga - Msearch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020802;
+      --bg-card: #060d06;
+      --green: #33ff44;
+      --green-dim: #1a8822;
+      --green-dark: #0d4a12;
+      --green-glow: rgba(51,255,68,0.15);
+      --red: #ff4444;
+      --amber: #ffaa00;
+      --border: rgba(51,255,68,0.18);
+      --text: #33ff44;
+      --text-muted: #1a8822;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 12px;
+      user-select: none;
+      overflow-y: auto;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-icon { font-size: 20px; line-height: 1; margin-top: 2px; }
+    .header-text {}
+    .header-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--green);
+      text-shadow: 0 0 10px rgba(51,255,68,0.5);
+    }
+    .header-subtitle {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      max-width: 320px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* SECTION LABEL */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    /* TYPE TOGGLE */
+    .type-row { display: flex; gap: 8px; }
+    .type-btn {
+      flex: 1;
+      padding: 8px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .type-btn:hover {
+      border-color: var(--green-dim);
+      color: var(--green);
+      background: var(--green-glow);
+    }
+    .type-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-glow);
+      box-shadow: 0 0 8px rgba(51,255,68,0.2);
+      text-shadow: 0 0 8px rgba(51,255,68,0.5);
+    }
+
+    /* QUALITY GRID */
+    .quality-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+    .quality-btn {
+      padding: 6px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+      min-width: 54px;
+      text-align: center;
+    }
+    .quality-btn:hover {
+      border-color: var(--green-dim);
+      color: var(--green);
+      background: var(--green-glow);
+    }
+    .quality-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-glow);
+      box-shadow: 0 0 6px rgba(51,255,68,0.15);
+    }
+    .quality-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .quality-btn:disabled:hover {
+      border-color: var(--border);
+      color: var(--text-muted);
+      background: var(--bg-card);
+    }
+
+    /* AUDIO FORMAT */
+    .format-row { display: flex; gap: 6px; }
+    .format-btn {
+      padding: 5px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .format-btn:hover { border-color: var(--green-dim); color: var(--green); }
+    .format-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-glow);
+    }
+
+    /* NOTICE */
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border: 1px solid;
+      font-size: 10px;
+    }
+    .notice.info { border-color: rgba(51,255,68,0.25); color: var(--text-muted); background: rgba(51,255,68,0.04); }
+    .notice.warn { border-color: rgba(255,170,0,0.4); color: var(--amber); background: rgba(255,170,0,0.06); }
+    .notice-icon { font-size: 13px; flex-shrink: 0; }
+
+    /* FOOTER BUTTONS */
+    .footer {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-cancel {
+      flex: 1;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-cancel:hover { border-color: var(--red); color: var(--red); background: rgba(255,68,68,0.06); }
+    .btn-download {
+      flex: 2;
+      padding: 10px;
+      background: var(--green-dark);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-shadow: 0 0 8px rgba(51,255,68,0.5);
+      box-shadow: 0 0 10px rgba(51,255,68,0.1);
+    }
+    .btn-download:hover {
+      background: rgba(51,255,68,0.2);
+      box-shadow: 0 0 18px rgba(51,255,68,0.25);
+    }
+    .btn-download:active { transform: scale(0.98); }
+    .btn-download:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .section { display: flex; flex-direction: column; }
+    .hidden { display: none !important; }
+
+    /* Loading spinner for download start */
+    .spinner {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border: 2px solid var(--green-dark);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-icon">⬇</div>
+      <div class="header-text">
+        <div class="header-title">OPCIONES DE DESCARGA</div>
+        <div class="header-subtitle" id="video-title">Cargando...</div>
+      </div>
+    </div>
+
+    <!-- Tipo -->
+    <div class="section">
+      <div class="section-label">TIPO</div>
+      <div class="type-row">
+        <button class="type-btn active" id="type-video" onclick="setType('video')">
+          🎬 VIDEO
+        </button>
+        <button class="type-btn" id="type-audio" onclick="setType('audio')">
+          🎵 SOLO AUDIO
+        </button>
+      </div>
+    </div>
+
+    <!-- Calidad de Video -->
+    <div class="section" id="video-quality-section">
+      <div class="section-label">CALIDAD</div>
+      <div class="quality-grid">
+        <button class="quality-btn active" id="vq-best" onclick="setVideoQuality('best')">MEJOR</button>
+        <button class="quality-btn" id="vq-1080" onclick="setVideoQuality('1080')">1080p</button>
+        <button class="quality-btn" id="vq-720" onclick="setVideoQuality('720')">720p</button>
+        <button class="quality-btn" id="vq-480" onclick="setVideoQuality('480')">480p</button>
+        <button class="quality-btn" id="vq-360" onclick="setVideoQuality('360')">360p</button>
+      </div>
+    </div>
+
+    <!-- Calidad de Audio -->
+    <div class="section hidden" id="audio-quality-section">
+      <div class="section-label">CALIDAD DE AUDIO</div>
+      <div class="quality-grid">
+        <button class="quality-btn active" id="aq-best" onclick="setAudioQuality('best')">MEJOR</button>
+        <button class="quality-btn" id="aq-high" onclick="setAudioQuality('high')">Alta</button>
+        <button class="quality-btn" id="aq-medium" onclick="setAudioQuality('medium')">Media</button>
+        <button class="quality-btn" id="aq-low" onclick="setAudioQuality('low')">Baja</button>
+      </div>
+    </div>
+
+    <!-- Formato de Audio -->
+    <div class="section hidden" id="audio-format-section">
+      <div class="section-label">FORMATO</div>
+      <div class="format-row">
+        <button class="format-btn active" id="fmt-mp3" onclick="setAudioFormat('mp3')">MP3</button>
+        <button class="format-btn" id="fmt-m4a" onclick="setAudioFormat('m4a')">M4A</button>
+        <button class="format-btn" id="fmt-opus" onclick="setAudioFormat('opus')">OPUS</button>
+      </div>
+    </div>
+
+    <!-- Aviso ffmpeg -->
+    <div id="notice-area"></div>
+
+    <!-- Botones -->
+    <div class="footer">
+      <button class="btn-cancel" id="cancel-btn">CANCELAR</button>
+      <button class="btn-download" id="download-btn">⬇ DESCARGAR</button>
+    </div>
+  </div>
+
+  <script>
+    // ─── Estado de la UI ───
+    let mediaType = 'video';
+    let videoQuality = 'best';
+    let audioQuality = 'best';
+    let audioFormat = 'mp3';
+    let hayFfmpeg = false;
+
+    // ─── Helpers Tauri ───
+    async function invoke(cmd, args) {
+      return window.__TAURI__.core.invoke(cmd, args || {});
+    }
+    async function closeWindow() {
+      try {
+        await invoke('cerrar_ventana', { label: 'download-options' });
+      } catch (e) {
+        console.error('Error closing window via Rust:', e);
+        try {
+          const win = window.__TAURI__.window.getCurrentWindow
+            ? window.__TAURI__.window.getCurrentWindow()
+            : window.__TAURI__.window.getCurrent
+              ? window.__TAURI__.window.getCurrent()
+              : null;
+          if (win) { win.close(); } else { window.close(); }
+        } catch (err) {
+          window.close();
+        }
+      }
+    }
+
+    // ─── Setters de estado ───
+    function setType(t) {
+      mediaType = t;
+      document.getElementById('type-video').classList.toggle('active', t === 'video');
+      document.getElementById('type-audio').classList.toggle('active', t === 'audio');
+      document.getElementById('video-quality-section').classList.toggle('hidden', t !== 'video');
+      document.getElementById('audio-quality-section').classList.toggle('hidden', t !== 'audio');
+      document.getElementById('audio-format-section').classList.toggle('hidden', t !== 'audio');
+      updateNotice();
+    }
+
+    function setVideoQuality(q) {
+      videoQuality = q;
+      document.querySelectorAll('[id^="vq-"]').forEach(b => b.classList.remove('active'));
+      document.getElementById('vq-' + q).classList.add('active');
+      updateNotice();
+    }
+
+    function setAudioQuality(q) {
+      audioQuality = q;
+      document.querySelectorAll('[id^="aq-"]').forEach(b => b.classList.remove('active'));
+      document.getElementById('aq-' + q).classList.add('active');
+    }
+
+    function setAudioFormat(f) {
+      audioFormat = f;
+      document.querySelectorAll('[id^="fmt-"]').forEach(b => b.classList.remove('active'));
+      document.getElementById('fmt-' + f).classList.add('active');
+    }
+
+    function updateNotice() {
+      const area = document.getElementById('notice-area');
+      const needsFfmpeg = (mediaType === 'audio') || (mediaType === 'video' && videoQuality !== '720' && videoQuality !== '480' && videoQuality !== '360');
+      if (!hayFfmpeg && needsFfmpeg) {
+        area.innerHTML = `<div class="notice warn">
+          <span class="notice-icon">⚠</span>
+          <span>ffmpeg no detectado. Video: máx ~720p pre-mergeado. Audio: formato .m4a (sin conversión).</span>
+        </div>`;
+      } else if (hayFfmpeg) {
+        area.innerHTML = `<div class="notice info">
+          <span class="notice-icon">✓</span>
+          <span>ffmpeg detectado — calidad HD y conversión de audio disponibles.</span>
+        </div>`;
+      } else {
+        area.innerHTML = '';
+      }
+    }
+
+    // ─── Inicialización ───
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        // Obtener info pendiente y estado de ffmpeg en paralelo
+        const [info, ffmpeg] = await Promise.all([
+          invoke('obtener_pendiente_descarga'),
+          invoke('verificar_ffmpeg'),
+        ]);
+        hayFfmpeg = ffmpeg;
+
+        // Mostrar título del video
+        const titleEl = document.getElementById('video-title');
+        if (info && info.title) {
+          titleEl.textContent = info.title;
+          titleEl.title = info.title; // tooltip en caso de truncado
+        } else {
+          titleEl.textContent = 'Sin título';
+        }
+
+        // Deshabilitar botones que requieren ffmpeg si no está disponible
+        if (!hayFfmpeg) {
+          // 1080p necesita ffmpeg para merge en YouTube
+          // Los demás funcionan con pre-merge
+        }
+
+        updateNotice();
+      } catch (e) {
+        console.error('Error init download-options:', e);
+      }
+
+      // Botón cancelar
+      document.getElementById('cancel-btn').addEventListener('click', () => {
+        closeWindow();
+      });
+
+      // Botón descargar
+      document.getElementById('download-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('download-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> INICIANDO...';
+
+        try {
+          const finalAudioFormat = hayFfmpeg ? audioFormat : 'm4a';
+          await invoke('descargar_actual_video', {
+            mediaType,
+            quality: mediaType === 'video' ? videoQuality : audioQuality,
+            audioFormat: finalAudioFormat,
+          });
+          closeWindow();
+        } catch (e) {
+          // Si es "cancelado por usuario" no es un error real
+          if (e && e.toString().includes('cancelada')) {
+            btn.disabled = false;
+            btn.innerHTML = '⬇ DESCARGAR';
+          } else {
+            btn.innerHTML = '⚠ ERROR';
+            setTimeout(() => {
+              btn.disabled = false;
+              btn.innerHTML = '⬇ DESCARGAR';
+            }, 3000);
+          }
+        }
+      });
+
+      // Cerrar con Escape
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeWindow();
+      });
+    });
+  </script>
+</body>
+</html>

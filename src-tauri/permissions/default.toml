@@ -1,0 +1,28 @@
+[[permission]]
+identifier = "allow-msearch-commands"
+description = "Permite ejecutar los comandos del micro-navegador Msearch"
+commands.allow = [
+    "crear_tab",
+    "mostrar_tab",
+    "cerrar_tab",
+    "reportar_url_cambio",
+    "reportar_titulo_tab",
+
+    "navigate_to",
+    "go_back",
+    "go_forward",
+    "reload",
+    "go_home",
+    "descargar_actual_video",
+    "abrir_opciones_descarga",
+    "obtener_pendiente_descarga",
+    "verificar_ffmpeg",
+    "obtener_descargas",
+    "abrir_carpeta_descarga",
+    "abrir_ventana_descargas",
+    "open_devtools",
+    "cerrar_ventana",
+    "window_minimize",
+    "window_maximize",
+    "window_close"
+]

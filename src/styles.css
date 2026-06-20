@@ -1,0 +1,382 @@
+/* Command-Line Terminal Theme for Msearch */
+
+:root {
+  --bg-primary: #000000;
+  --bg-navbar: #000000;
+  --border-color: rgba(0, 255, 0, 0.2);
+  --text-primary: #39ff14; /* Neon Matrix Green */
+  --text-muted: #008800; /* Darker terminal green */
+  --accent-blue: #39ff14;
+  --accent-teal: #00aa00;
+  --accent-gradient: linear-gradient(90deg, #39ff14 0%, #008800 100%);
+  --button-hover: rgba(0, 255, 0, 0.08);
+  --button-active: rgba(0, 255, 0, 0.16);
+  --omnibox-bg: #050505;
+  --omnibox-focus-border: #39ff14;
+  
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+  user-select: none;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  height: 80px; /* Incrementado de 60px a 80px para barra de pestañas */
+}
+
+/* Área de arrastre del fondo (Titlebar Drag Handle) */
+.window-drag-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 80px; /* Incrementado a 80px */
+  background-color: var(--bg-navbar);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 0; /* Por debajo de los controles */
+  pointer-events: auto; /* IMPORTANTE: captura los clics de arrastre */
+  box-shadow: 0 2px 10px rgba(0, 255, 0, 0.05);
+}
+
+/* Header principal */
+.browser-header {
+  display: flex;
+  flex-direction: column;
+  height: 80px;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Fila de pestañas */
+.tab-bar-row {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 4px 12px 0 12px;
+  gap: 8px;
+  border-bottom: 1px solid rgba(0, 255, 0, 0.1);
+  pointer-events: auto;
+}
+
+/* Contenedor de pestañas */
+.tab-container {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 4px;
+}
+
+/* Spacer arrastrable en la barra de pestañas */
+.tab-bar-spacer {
+  flex: 1;
+  height: 100%;
+}
+
+/* Ocultar barra de scroll en contenedor de pestañas */
+.tab-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* Pestaña individual */
+.tab-item {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  min-width: 120px;
+  max-width: 180px;
+  padding: 0 10px;
+  background-color: rgba(0, 255, 0, 0.02);
+  border: 1px solid var(--border-color);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  gap: 8px;
+  position: relative;
+}
+
+.tab-item:hover {
+  background-color: rgba(0, 255, 0, 0.05);
+  color: var(--text-primary);
+}
+
+.tab-item.active {
+  background-color: rgba(0, 255, 0, 0.08);
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+  box-shadow: 0 -2px 8px rgba(0, 255, 0, 0.15);
+  font-weight: 500;
+}
+
+.tab-title {
+  flex: 1;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background-color: transparent;
+  color: inherit;
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tab-close-btn:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+/* Botón Añadir Pestaña */
+.tab-btn-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  align-self: center;
+  margin-bottom: 2px;
+}
+
+.tab-btn-add:hover {
+  background-color: var(--button-hover);
+  border-color: var(--text-primary);
+  box-shadow: 0 0 6px rgba(0, 255, 0, 0.3);
+}
+
+/* Fila de controles de navegación (44px) */
+.nav-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 16px;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+/* Grupo de botones de navegación */
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  outline: none;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background-color: var(--button-hover);
+  border-color: var(--text-primary);
+  box-shadow: 0 0 8px rgba(0, 255, 0, 0.3);
+}
+
+.nav-btn:active:not(:disabled) {
+  background-color: var(--button-active);
+}
+
+.nav-btn:disabled {
+  color: rgba(0, 136, 0, 0.25);
+  border-color: rgba(0, 255, 0, 0.05);
+  cursor: not-allowed;
+}
+
+/* Caja de búsqueda Omnibox estilo Prompt Terminal */
+.omnibox-container {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 680px;
+  height: 32px;
+  background-color: var(--omnibox-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 0 12px;
+  gap: 8px;
+  transition: all 0.2s ease-in-out;
+}
+
+.omnibox-container:focus-within {
+  border-color: var(--omnibox-focus-border);
+  box-shadow: 0 0 10px rgba(0, 255, 0, 0.25);
+  background-color: #000000;
+  max-width: 720px;
+}
+
+.prompt-symbol {
+  color: var(--text-primary);
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+#omnibox {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background-color: transparent;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  outline: none;
+  caret-color: var(--text-primary);
+}
+
+#omnibox::placeholder {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* Grupo de acciones del lado derecho */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+}
+
+.terminal-btn-text {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Contenedor dinámico de descarga */
+.download-status-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: rgba(0, 255, 0, 0.02);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding-left: 8px;
+  transition: all 0.2s ease;
+}
+
+.download-status-container.active-download {
+  background-color: rgba(0, 255, 0, 0.04);
+  border-color: rgba(0, 255, 0, 0.25);
+  padding-right: 2px;
+}
+
+#download-progress-text {
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  animation: pulse 1.5s infinite ease-in-out;
+}
+
+/* Controles de Ventana estilo Terminal */
+.window-controls {
+  display: flex;
+  align-items: center;
+  margin-right: -12px;
+  height: 100%;
+}
+
+.win-control-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 36px;
+  border: none;
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  outline: none;
+}
+
+.win-control-btn:hover {
+  background-color: var(--button-hover);
+}
+
+.win-control-btn.close-btn:hover {
+  background-color: #990000; /* Rojo terminal oscuro */
+  color: #ffffff;
+}
+
+.win-control-btn:active {
+  background-color: var(--button-active);
+}
+
+/* Barra de progreso en el fondo del Navbar */
+#progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--accent-gradient);
+  transition: width 0.3s ease, opacity 0.5s ease;
+  opacity: 0;
+  box-shadow: 0 0 6px rgba(0, 255, 0, 0.6);
+  z-index: 10;
+}
+
+#progress-bar.active {
+  opacity: 1;
+}
+
+/* Animaciones */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spinning svg {
+  animation: spin 1.2s linear infinite;
+  color: var(--text-primary);
+  filter: drop-shadow(0 0 4px rgba(0, 255, 0, 0.5));
+}

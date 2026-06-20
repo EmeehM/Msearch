@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Descargas - Msearch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: #050b05;
+        color: #33ff33;
+        font-family: 'JetBrains Mono', monospace, 'Courier New';
+        overflow-y: auto;
+        overflow-x: hidden;
+        min-height: 100vh;
+        padding: 15px;
+        padding-bottom: 45px;
+      }
+
+      .downloads-header {
+        border-bottom: 2px double #1f6f1f;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .downloads-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        text-shadow: 0 0 5px rgba(51, 255, 51, 0.5);
+        letter-spacing: 1px;
+      }
+
+      .header-meta {
+        font-size: 0.7rem;
+        color: #55aa55;
+      }
+
+      .download-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .download-item {
+        background: rgba(10, 30, 10, 0.6);
+        border: 1px solid #1f6f1f;
+        border-radius: 4px;
+        padding: 12px;
+        box-shadow: 0 0 8px rgba(0, 255, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        min-width: 0;
+      }
+
+      .download-item:hover {
+        border-color: #33ff33;
+        box-shadow: 0 0 12px rgba(51, 255, 51, 0.15);
+      }
+
+      .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .item-name {
+        font-weight: bold;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        color: #33ff33;
+        font-size: 0.85rem;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .item-status-text {
+        font-size: 0.75rem;
+        color: #88ff88;
+        white-space: nowrap;
+        padding: 2px 6px;
+        border: 1px solid #1f6f1f;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      .item-status-text.finished {
+        color: #00ff00;
+        border-color: #00ff00;
+        text-shadow: 0 0 3px rgba(0,255,0,0.4);
+      }
+
+      .item-status-text.error {
+        color: #ff3333;
+        border-color: #ff3333;
+        text-shadow: 0 0 3px rgba(255,51,51,0.4);
+      }
+
+      .item-status-text.downloading {
+        color: #ffff00;
+        border-color: #aaaa00;
+        animation: blink 1.2s step-end infinite;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+      }
+
+      .progress-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .progress-bar-bg {
+        flex: 1;
+        height: 8px;
+        background: #021a02;
+        border: 1px solid #104010;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #104010, #33ff33);
+        width: 0%;
+        transition: width 0.3s ease-out;
+        box-shadow: 0 0 6px #33ff33;
+      }
+
+      .progress-bar-fill.error-fill {
+        background: #ff3333;
+        box-shadow: 0 0 6px #ff3333;
+      }
+
+      .progress-pct {
+        font-size: 0.8rem;
+        min-width: 38px;
+        text-align: right;
+        color: #88ff88;
+      }
+
+      .item-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+        color: #55aa55;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .item-meta > div {
+        min-width: 0;
+        word-break: break-word;
+        overflow-wrap: break-word;
+      }
+
+      .item-actions {
+        flex-shrink: 0;
+      }
+
+      .item-actions button {
+        background: transparent;
+        border: 1px solid #1f6f1f;
+        color: #33ff33;
+        font-family: 'JetBrains Mono', monospace;
+        padding: 3px 8px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 0.7rem;
+        transition: background-color 0.15s, color 0.15s;
+      }
+
+      .item-actions button:hover {
+        background: #33ff33;
+        color: #050b05;
+        border-color: #33ff33;
+        box-shadow: 0 0 6px rgba(51, 255, 51, 0.4);
+      }
+
+      .empty-list {
+        text-align: center;
+        color: #55aa55;
+        margin-top: 60px;
+        font-size: 0.85rem;
+        line-height: 2;
+      }
+
+      .empty-list .icon {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 10px;
+        opacity: 0.6;
+      }
+
+      #status-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #021a02;
+        border-top: 1px solid #104010;
+        padding: 4px 10px;
+        font-size: 0.65rem;
+        color: #55aa55;
+        display: flex;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="downloads-header">
+      <span class="downloads-title">⬇ GESTOR DE DESCARGAS</span>
+      <span class="header-meta">Msearch v0.1.0</span>
+    </div>
+
+    <div id="empty-msg" class="empty-list">
+      <span class="icon">📂</span>
+      No hay descargas en esta sesión.<br>
+      Las descargas aparecerán aquí automáticamente.
+    </div>
+
+    <div class="download-list" id="download-list">
+      <!-- Items inyectados dinámicamente -->
+    </div>
+
+    <div id="status-bar">
+      <span id="status-text">Esperando descargas...</span>
+      <span id="download-count">0 descargas</span>
+    </div>
+
+    <script>
+      // ============================================================
+      // Gestor de Descargas - Msearch
+      // Usa window.__TAURI__ global (withGlobalTauri: true en tauri.conf.json)
+      // ============================================================
+
+      let downloads = [];
+      let ipcReady = false;
+
+      function updateStatusBar() {
+        const statusText = document.getElementById('status-text');
+        const downloadCount = document.getElementById('download-count');
+        const active = downloads.filter(d => d.status === 'downloading').length;
+        const finished = downloads.filter(d => d.status === 'finished').length;
+
+        if (active > 0) {
+          statusText.textContent = `Descargando ${active} archivo(s)...`;
+        } else if (finished > 0) {
+          statusText.textContent = 'Todas las descargas completadas.';
+        } else {
+          statusText.textContent = 'Esperando descargas...';
+        }
+        downloadCount.textContent = `${downloads.length} descarga(s)`;
+      }
+
+      function renderDownloads() {
+        const listEl = document.getElementById('download-list');
+        const emptyMsg = document.getElementById('empty-msg');
+
+        if (!listEl || !emptyMsg) return;
+
+        if (downloads.length === 0) {
+          emptyMsg.style.display = 'block';
+          listEl.innerHTML = '';
+          updateStatusBar();
+          return;
+        }
+
+        emptyMsg.style.display = 'none';
+
+        // Re-render all items
+        listEl.innerHTML = '';
+        const reversed = [...downloads].reverse();
+
+        reversed.forEach(item => {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'download-item';
+          itemEl.id = `item-${item.id}`;
+
+          // Header: nombre + status badge
+          const headerEl = document.createElement('div');
+          headerEl.className = 'item-header';
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'item-name';
+          nameEl.textContent = (item.is_video ? '[VIDEO] ' : '') + item.name;
+          headerEl.appendChild(nameEl);
+
+          const statusBadge = document.createElement('span');
+          statusBadge.className = `item-status-text ${item.status}`;
+          const statusLabels = {
+            downloading: 'DESCARGANDO',
+            finished: 'COMPLETADO',
+            error: 'ERROR',
+          };
+          statusBadge.textContent = statusLabels[item.status] || item.status.toUpperCase();
+          headerEl.appendChild(statusBadge);
+          itemEl.appendChild(headerEl);
+
+          // Progress bar
+          const progressContainer = document.createElement('div');
+          progressContainer.className = 'progress-container';
+
+          const barBg = document.createElement('div');
+          barBg.className = 'progress-bar-bg';
+
+          const barFill = document.createElement('div');
+          barFill.className = 'progress-bar-fill' + (item.status === 'error' ? ' error-fill' : '');
+          barFill.style.width = `${item.progress}%`;
+          barBg.appendChild(barFill);
+          progressContainer.appendChild(barBg);
+
+          const pctEl = document.createElement('span');
+          pctEl.className = 'progress-pct';
+          pctEl.textContent = `${item.progress}%`;
+          progressContainer.appendChild(pctEl);
+          itemEl.appendChild(progressContainer);
+
+          // Meta info
+          const metaEl = document.createElement('div');
+          metaEl.className = 'item-meta';
+
+          const infoEl = document.createElement('div');
+          if (item.status === 'downloading') {
+            infoEl.textContent = item.speed ? `${item.speed} · ETA: ${item.eta}` : 'Iniciando...';
+          } else if (item.status === 'finished') {
+            infoEl.textContent = '✓ Guardado con éxito.';
+            infoEl.style.color = '#33ff33';
+          } else if (item.status === 'error') {
+            infoEl.textContent = '✗ ' + (item.message || 'Fallo inesperado.');
+            infoEl.style.color = '#ff5555';
+          }
+          metaEl.appendChild(infoEl);
+
+          // Open folder button
+          if (item.status === 'finished' && item.path) {
+            const actionsEl = document.createElement('div');
+            actionsEl.className = 'item-actions';
+            const openBtn = document.createElement('button');
+            openBtn.textContent = '📁 Abrir carpeta';
+            openBtn.addEventListener('click', () => {
+              invokeCommand('abrir_carpeta_descarga', { path: item.path });
+            });
+            actionsEl.appendChild(openBtn);
+            metaEl.appendChild(actionsEl);
+          }
+
+          itemEl.appendChild(metaEl);
+          listEl.appendChild(itemEl);
+        });
+
+        updateStatusBar();
+      }
+
+      // Wrapper para invoke usando window.__TAURI__
+      async function invokeCommand(cmd, args) {
+        try {
+          if (window.__TAURI__ && window.__TAURI__.core) {
+            return await window.__TAURI__.core.invoke(cmd, args);
+          } else if (window.__TAURI_INTERNALS__) {
+            // Fallback para versiones de Tauri con internals expuestos
+            return await window.__TAURI_INTERNALS__.invoke(cmd, args);
+          } else {
+            console.warn('Tauri IPC no disponible');
+            return null;
+          }
+        } catch(e) {
+          console.error('invokeCommand error:', cmd, e);
+          return null;
+        }
+      }
+
+      // Cargar estado inicial desde Rust
+      async function loadInitialState() {
+        console.log('[Descargas] Cargando estado inicial...');
+        const result = await invokeCommand('obtener_descargas', {});
+        if (result && Array.isArray(result)) {
+          downloads = result;
+          console.log('[Descargas] Estado inicial:', downloads);
+          renderDownloads();
+        } else {
+          console.log('[Descargas] Sin descargas previas o IPC no listo.');
+          renderDownloads();
+        }
+      }
+
+      // Suscribirse a eventos de descarga via window.__TAURI__
+      function subscribeToEvents() {
+        try {
+          let listenFn = null;
+          if (window.__TAURI__ && window.__TAURI__.event && window.__TAURI__.event.listen) {
+            listenFn = window.__TAURI__.event.listen;
+          }
+
+          if (!listenFn) {
+            console.warn('[Descargas] No se encontró window.__TAURI__.event.listen. Usando polling.');
+            startPolling();
+            return;
+          }
+
+          listenFn('download-event', (event) => {
+            console.log('[Descargas] Evento recibido:', event);
+            const { type, item } = event.payload;
+            const index = downloads.findIndex(d => d.id === item.id);
+
+            if (index === -1) {
+              downloads.push(item);
+            } else {
+              if (type === 'progress') {
+                downloads[index].progress = item.progress;
+                downloads[index].speed = item.speed;
+                downloads[index].eta = item.eta;
+                downloads[index].status = item.status;
+              } else {
+                downloads[index] = { ...downloads[index], ...item };
+              }
+            }
+            renderDownloads();
+          });
+
+          console.log('[Descargas] Suscrito a eventos de descarga.');
+        } catch(e) {
+          console.error('[Descargas] Error al suscribirse a eventos:', e);
+          startPolling();
+        }
+      }
+
+      // Polling de respaldo (si el listen no está disponible)
+      let pollInterval = null;
+      function startPolling() {
+        console.log('[Descargas] Iniciando polling cada 2s...');
+        pollInterval = setInterval(async () => {
+          const result = await invokeCommand('obtener_descargas', {});
+          if (result && Array.isArray(result)) {
+            downloads = result;
+            renderDownloads();
+          }
+        }, 2000);
+      }
+
+      // Inicialización principal
+      function init() {
+        console.log('[Descargas] Iniciando gestor de descargas...');
+        console.log('[Descargas] window.__TAURI__:', window.__TAURI__);
+        renderDownloads(); // Muestra estado vacío inmediatamente
+        loadInitialState();
+        subscribeToEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    </script>
+  </body>
+</html>
